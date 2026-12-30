@@ -97,12 +97,21 @@ function bayes(p,t,f){
  let ill=Math.round(10*p),a=ill*t/100,b=(1000-ill)*f/100
  return {ill,a,b,r:a+b?a/(a+b):null}
 }
+function shuffledPeople(){
+ const order=arr(1000,i=>i)
+ for(let i=999;i>0;i--){
+  const j=rnd(i+1)
+  ;[order[i],order[j]]=[order[j],order[i]]
+ }
+ return order
+}
 function test(){
+ s.order??=shuffledPeople()
  let {p,t,f,k}=s,{ill,a,b,r}=bayes(p,t,f),A=Math.round(a),B=Math.round(b)
  const result=r===null?'Положительных результатов нет. Условная вероятность не определена.':num(a)+' / '+num(a+b)+' ≈ '+pct(r)
  let info='Больны '+ill+' · Здоровы '+(1000-ill), pos='Больные с «+» '+num(a)+' · Здоровые с «+» '+num(b)+' · Всего «+» '+num(a+b)
  return '<p>Условная болезнь встречается у '+(ill===1?'1 человека из 1000':num(p)+' % населения')+'. '+(t===100-f?'Надёжность теста '+t+' %.':'Тест даёт «+» у '+t+' % больных и у '+f+' % здоровых.')+' Вы получили «+». Какова вероятность болезни? Назовите оценку.</p>'+row(field('Болезнь, %','p',0,100)+field('«+» у больных, %','t',0,100)+field('Ложный «+», %','f',0,100))+row(['Все 1000','Больные и здоровые','Тест','Только «+»','Доля больных'].map((x,i)=>btn((i+1)+'. '+x,'s.k='+i+';s.show='+ (i===4)+';render()',i===k?'active':'')).join(''))+grid('<h3>Ожидаемые числа</h3>'+(k?info:'1000 человек до тестирования')+(k>=2?'<p style="color:#994500">'+pos+'</p>'+(k===2?'С отрицательным тестом — '+num(1000-a-b):''):'')+(k===4?'<h2 class=result>'+result+'</h2>':'')+'<p><small>На рисунке числа округлены до целых. Учебная модель с условными параметрами, не оценка конкретного медицинского теста.</small></p>','<svg viewBox="0 0 600 400" style="display:block;width:100%;max-height:39vh"><defs><g id="man">'+person+'</g></defs>'+map(1000,i=>{
- let sick=i<ill,positive=sick?i<A:i<ill+B
+ const rank=s.order[i],sick=rank<ill,positive=sick?rank<A:rank<ill+B
  if(k>=3&&!positive)return ''
  return '<use href="#man" x="'+i%50*12+'" y="'+Math.floor(i/50)*20+'" fill="'+(!k?'#52787a':k===1?sick?'#12695f':'#aabbbd':positive?sick?'#12695f':'#cb671d':'#d0dadd')+'"/>'
  })+'</svg>'+(k?'Зелёные — больные'+(k===1?' · Серые — здоровые':' с «+» · Оранжевые — здоровые с «+»'+(k===2?' · Серые — «−»':'')):''))+answer('Кого нужно оставить в знаменателе после получения «+»?', '<h2>'+result+'</h2>'+info+'<p>'+pos+'</p>Делим ожидаемое число больных с «+» на ожидаемое число всех положительных тестов до округления.')
