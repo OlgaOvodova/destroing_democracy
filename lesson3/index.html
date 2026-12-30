@@ -1,0 +1,181 @@
+<!doctype html><html lang="ru"><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><title>Теория общественного выбора · Математика здравого смысла</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#172f39;background:#f5f6f2;font:clamp(17px,1.42vw,24px)/1.4 'Segoe UI',sans-serif}button,input,select{font:inherit;color:inherit}button,select{border:1px solid #ccd6d4;background:white;border-radius:11px;padding:.46em .83em;cursor:pointer;font-weight:600}button:hover:enabled{box-shadow:0 0 0 2px #649d96}button:disabled{opacity:.42;cursor:default}header,footer,.row,.tabs,.spread{display:flex;align-items:center;gap:.65em;flex-wrap:wrap}header,footer{background:white;padding:.78em 4%;font-size:.9em}header{border-bottom:1px solid #dde4de}footer{border-top:1px solid #dde4de;margin-top:auto}#app{min-height:100dvh;display:flex;flex-direction:column}.push{margin-right:auto}.brand{font-weight:700;line-height:1.28}.muted,small{color:#516771;font-weight:400}.logo,.primary,.active{background:#12695f;color:white;border-color:#12695f}.logo{padding:.2em .48em;border-radius:12px;font: bold 1.65em Georgia}main{width:min(92%,1450px);margin:auto;padding:1.25em 0}.spread{justify-content:space-between}h1{font-size:clamp(32px,3.55vw,64px);letter-spacing:-.04em;margin:0;line-height:1.15}h2,h3,p{margin:.45em 0}h2{font-size:1.32em}.time{background:#e2eee8;color:#175e56;padding:.35em .8em;border-radius:30px;font-weight:600}.panel,.question{background:white;border:1px solid #dde3df;border-radius:20px;padding:1.1em}.question{background:#e5efeb;border:none;font-size:1.13em;font-weight:600;display:flex;gap:1em;align-items:center;justify-content:space-between;margin-top:1em}.question button{flex:none;font-size:.84em}.grid,.cards{display:grid;grid-template-columns:1fr 1.24fr;gap:1em;margin-top:1em}.cards{grid-template-columns:repeat(3,1fr)}.choice{position:relative;text-align:left;background:var(--bg);border:none;border-radius:20px;color:var(--c);padding:1em 1.15em;overflow:hidden}.choice svg{position:absolute;width:40%;height:90%;right:3%;top:4%}.choice strong{display:block;font-size:1.57em;letter-spacing:-.03em}.choice span{display:inline-block;background:white;border-radius:10px;padding:.32em .7em;margin-top:.7em}.bars{display:grid;gap:.6em;margin-top:.7em}.bar{display:grid;grid-template-columns:8em 1fr 3em 3em 2em;align-items:center;gap:.5em}.track{background:#eff2f1;border-radius:8px;overflow:hidden;height:1.15em;display:flex}.track i{display:block;height:100%}.bar button,.compact{padding:.1em .5em}.bar b{text-align:right;font-size:1.2em}.tabs{margin:.8em 0;font-size:.92em}.steps{display:flex;gap:.4em;margin:auto}.steps button{border:none;width:2.2em;padding:.35em 0}.done{background:#e3efeb}table{width:100%;border-collapse:collapse;text-align:center}td,th{padding:.32em;border-bottom:1px solid #dde5e4}input{width:4em;text-align:center;border:1px solid #b9c9c6;border-radius:8px;padding:.13em}dialog{border:none;border-radius:18px;width:min(720px,94%);color:inherit;padding:1.5em}dialog::backdrop{background:#10293088}.board{display:grid;grid-template-columns:repeat(5,1fr);max-width:410px;margin:auto}.cell{aspect-ratio:1;border-radius:0;padding:0;border:4px solid transparent;box-shadow:inset 0 0 0 1px #ccd7da;position:relative}.cell small{position:absolute;top:0;left:2px;font-size:.65em}.cell b{display:inline-grid;place-items:center;width:1.8em;height:1.8em;border-radius:50%;color:white}a{color:#11665f}.result{color:#11665f;font-weight:700}.center{text-align:center}.pair{max-width:340px;width:100%;display:block;margin:auto}li{margin:.5em 0}.summary{font-size:1.23em;padding:1em;border-left:7px solid var(--c);margin:.7em 0;background:white;border-radius:10px}
+@media(max-width:850px){.grid,.cards{grid-template-columns:1fr}.question{flex-wrap:wrap}.choice svg{width:32%}.bar{grid-template-columns:6em 1fr 2em 3em 2em;gap:.2em}.steps{order:-1;width:100%;justify-content:center}.panel{padding:.7em}.steps button{width:2em}footer{justify-content:space-between}.panel{min-width:0}table{font-size:.89em}}
+@media(min-width:851px){
+main{padding:.75em 0}
+.grid:has(article .compare){grid-template-columns:37% 1fr}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:.5em;font-size:.92em}
+.compare>div{background:#f4f7f6;padding:.5em;border-radius:10px}
+.compare h3{margin:.15em 0}
+.compare td,.compare th{padding:.08em}
+}
+@media(min-width:851px) and (max-height:900px){
+body{font-size:clamp(16px,2.25vh,20px)}
+header,footer{padding:.45em 4%}
+h1{font-size:2.2em}
+main{padding:.45em 0}
+.panel,.question{padding:.65em .9em}
+.tabs,.grid,.question,.cards{margin-top:.55em}
+.tabs{margin-bottom:.4em}
+td,th{padding:.18em}
+.pair{width:245px}
+.board{width:min(100%,42vh)}
+p{margin:.25em 0}
+.summary{padding:.65em}
+.choice{padding:.8em 1.15em}
+}
+</style>
+<div id=app></div><dialog id=help><form method=dialog><button style="float:right">Закрыть ×</button></form><div id=notes></div></dialog>
+<script>
+const L='АБВГ', names=['Кино','Музей','Боулинг'],colors=['#2360a4','#ad4c23','#6844a0'],bg=['#dceafb','#fbe5d4','#ebe3fa']
+const ranks=['АБВ','ВБА','БВА','АВБ','БАВ','ВАБ'],pairs=['АБ','БВ','ВА'],sum=a=>a.reduce((x,y)=>x+y,0)
+const initial=()=>({votes:[0,0,0],n:[4,3,2,0,0,0],cycle:[1,0,1,0,0,1],method:0,pair:0,round:0,changed:false,k:0,party:[...'ОООССССОООООСОСССССОССССС'],mode:0,map:Array(25).fill(-1),district:0,paint:false})
+function score(n,orders=ranks,borda=false){
+ return [...L.slice(0,orders[0].length)].map(c=>sum(orders.map((r,i)=>n[i]*(borda?r.length-1-r.indexOf(c):+(r[0]===c)))))
+}
+function duel(n,p){
+ const a=sum(ranks.map((r,i)=>r.indexOf(p[0])<r.indexOf(p[1])?n[i]:0)),b=sum(n)-a
+ return {a,b,w:a===b?'':p[+(b>a)]}
+}
+function finals(n){
+ const v=score(n),cut=[...v].sort((a,b)=>b-a)[1]
+ return pairs.filter(p=>[...p].every(c=>v[L.indexOf(c)]>=cut)&&[...L.slice(0,3)].every((c,i)=>v[i]<=cut||p.includes(c)))
+}
+function cond(n){return [...'АБВ'].find(c=>pairs.filter(p=>duel(n,p).w===c).length===2)}
+function adjacent(i,j){return Math.abs(i%5-j%5)+Math.abs(Math.floor(i/5)-Math.floor(j/5))===1}
+function valid(ids){
+ if(ids.length!==5)return false
+ const seen=new Set([ids[0]])
+ for(const i of seen)for(const j of ids)if(adjacent(i,j))seen.add(j)
+ return seen.size===5
+}
+function districts(map,party){
+ return Array.from({length:5},(_,d)=>{
+ const ids=map.flatMap((x,i)=>x===d?[i]:[]),o=ids.filter(i=>party[i]==='О').length
+ return {o,b:ids.length-o,ok:valid(ids)}
+ })
+}
+let page=0,s=initial(),revealed=Array(7).fill(false)
+const titles=['Куда пойдём?','Три способа голосовать','Парадокс Кондорсе','Теорема Эрроу','Стратегическое голосование','Математика избирательных границ','Итоги курса'],times=[0,5,18,30,38,45,57,60]
+const btn=(label,action,cls='',off=false,attr='')=>`<button class="${cls}" onclick="${action}" ${off?'disabled':''} ${attr}>${label}</button>`
+const tabs=(list,key,extra='')=>'<div class=tabs>'+list.map((x,i)=>btn(x,`s.${key}=${i};${extra}render()`,s[key]===i?'active':'')).join('')+'</div>'
+const question=(q,a)=>`<div class=question>${q}${btn(revealed[page]?'Скрыть ответ':'Показать ответ','revealed[page]=!revealed[page];render()','primary')}</div>`+(revealed[page]?'<p class=result>'+a+'</p>':'')
+const table=(heads,rows)=>'<table><thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+const tally=v=>v.map((x,i)=>L[i]+' — '+x).join(' · ')
+function winner(v){
+ const top=v.flatMap((x,i)=>x===Math.max(...v)?[L[i]]:[])
+ return !sum(v)?'Нет голосов':top.length>1?'Ничья между '+top.join(', '):'Побеждает '+top[0]
+}
+const art=[
+'<g transform="rotate(-10 60 50)"><rect x="17" y="38" width="86" height="50" rx="6"/><path d="M17 51H103M35 39L25 51M60 39L50 51M85 39L75 51M18 37L15 24L99 8L102 21Z M33 21L45 31M58 16L70 26M82 12L94 22"/><path fill="currentColor" d="M54 61L70 70L54 79Z"/></g>',
+'<path d="M10 36L60 9L110 36Z M17 42H103M19 80H101M11 88H109"/><circle cx="60" cy="26" r="4"/>'+[25,46,67,88].map(x=>'<rect x="'+x+'" y="43" width="8" height="32" rx="2"/>').join(''),
+'<g transform="rotate(12 80 50)"><path d="M70 87Q59 67 70 46Q77 34 71 20C66 3 98 3 93 20Q87 34 94 46Q105 67 94 87Z"/><path d="M73 30H91M73 37H91"/></g><circle cx="43" cy="61" r="30" fill="#ebe3fa"/><g fill="currentColor"><circle cx="34" cy="48" r="3"/><circle cx="46" cy="45" r="3"/><circle cx="45" cy="57" r="3"/></g>']
+function bars(v,edit=false){
+ return '<div class=bars>'+v.map((x,i)=>`<div class=bar><strong style="color:${colors[i]}">${L[i]} · ${names[i]}</strong><div class=track><i style="width:${100*x/(sum(v)||1)}%;background:${colors[i]}"></i></div><b>${x}</b><small>${Math.round(100*x/(sum(v)||1))}%</small>${edit?btn('−','s.votes['+i+']--;render()','',!x,'aria-label="Убрать голос за '+names[i]+'"'):''}</div>`).join('')+'</div>'
+}
+function poll(){return `<p class=muted>Соберите голоса за один из трёх вариантов вечера.</p><div class=cards>`+names.map((x,i)=>`<button class=choice style="--c:${colors[i]};--bg:${bg[i]}" onclick="s.votes[${i}]++ ;render()">Вариант ${L[i]}<strong>${x}</strong><span>＋ Голос</span><svg viewBox="0 0 120 100" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">${art[i]}</svg></button>`).join('')+`</div><div class=panel style="margin-top:1em"><div class=spread><b>Голосование</b><span>Всего голосов <b>${sum(s.votes)}</b></span></div>${bars(s.votes,true)}</div>`+question('Достаточно ли знать первый выбор каждого, чтобы принять хорошее общее решение?',winner(s.votes)+'. Первые места не показывают, какой компромисс устроил бы большинство.')}
+
+function editor(key){
+ const n=s[key]
+ return '<section class=panel><small>А · Кино　Б · Музей　В · Боулинг</small><br><b>Предпочтения · '+sum(n)+' чел.</b>'+table(['1-е','2-е','3-е','Человек'],ranks.map((r,i)=>[...[...r].map(c=>'<b style="color:'+colors[L.indexOf(c)]+'">'+c+'</b>'),btn('−',`s.${key}[${i}]--;resetRound()`,'compact',!n[i])+` <input type=number min=0 max=999 aria-label="Человек с порядком ${r}" value="${n[i]}" oninput="updateCount(this,'${key}',${i})" onblur="this.value=s.${key}[${i}]"> `+btn('+',`s.${key}[${i}]++;resetRound()`,'compact',n[i]>=999)]))+'</section>'
+}
+function updateCount(el,key,i){
+ s[key][i]=Math.min(999,Math.max(0,Math.floor(+el.value||0)))
+ s.round=0
+ const tmp=document.createElement('div')
+ tmp.innerHTML=page===1?methods():paradox()
+ const box=document.querySelector('main'),old=box.querySelector('section'),fresh=tmp.querySelector('section')
+ old.querySelector('b').textContent=fresh.querySelector('b').textContent
+ old.querySelectorAll('button').forEach((b,j)=>b.disabled=fresh.querySelectorAll('button')[j].disabled)
+ box.querySelector('article').innerHTML=tmp.querySelector('article').innerHTML
+}
+function resetRound(){s.round=0;render()}
+function match(n,p){
+ const {a,b,w}=duel(n,p)
+ return p[0]+' '+a+' : '+b+' '+p[1]+' → '+(w||'ничья')
+}
+const methodsList=['Большинство','Два тура','Борда','Кондорсе','Все вместе']
+function method(i){
+ const n=s.n,v=score(n),b=score(n,ranks,true),f=finals(n)
+ if(!sum(n))return 'Нет голосов'
+ if(i===0)return tally(v)+'<h3>'+winner(v)+'</h3>'
+ if(i===1)return 'I тур · '+tally(v)+'<p>'+(f.length>1?'Ничья при отборе. Возможные финалы':'II тур')+'</p>'+f.map(p=>match(n,p)).join('<br>')
+ if(i===2)return table(['','1-е × 2','2-е × 1','Σ'],v.map((x,j)=>[L[j],2*x,b[j]-2*x,b[j]]))+'<h3>'+winner(b)+'</h3>'
+ return pairs.map(p=>match(n,p)).join('<br>')+'<h3>'+(cond(n)?'Побеждает '+cond(n):'Нет строгого победителя')+'</h3>'
+}
+function methods(){
+ const i=s.method
+ return tabs(methodsList,'method')+'<div class=grid >'+editor('n')+'<article class=panel><b>'+['Относительное большинство · считаем первые места','Два лидера выходят в финал. Каждый выбирает того, кто выше в его списке.','Баллы за места · 2, 1, 0','Кондорсе · кто обходит каждого в паре?','Сравнение четырёх правил'][i]+'</b><p></p>'+(revealed[1]?(i===4?'<div class=compare>'+methodsList.slice(0,4).map((x,j)=>'<div><h3>'+x+'</h3>'+method(j)+'</div>').join('')+'</div>':method(i)):'Сначала предположите, кто победит.')+'</article></div>'+question('Совпадут ли победители при разных правилах?','В исходном примере первые места дают победу А, два тура — В, Борда и Кондорсе — Б. Одни и те же предпочтения дают трёх победителей.')
+}
+function triangle(n){
+ const points=[[160,40],[50,214],[270,214]]
+ return '<svg class=pair viewBox="0 0 320 260"><defs><marker id=m markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path fill="#17685f" d="M0 0L6 3L0 6Z"/></marker></defs>'+pairs.map((p,i)=>{
+ const {a,b,w}=duel(n,p),[x,y]=points[i],[X,Y]=points[(i+1)%3],t=w===p[1]?.83:.17
+ return `<line x1="${x+(X-x)*t}" y1="${y+(Y-y)*t}" x2="${X+(x-X)*t}" y2="${Y+(y-Y)*t}" stroke="#17685f" stroke-width="4" ${w?'marker-end="url(#m)"':'stroke-dasharray="6 6"'}/><text x="${[68,160,252][i]}" y="${[121,248,121][i]}" font-size="21" text-anchor="middle">${Math.max(a,b)}:${Math.min(a,b)}</text>`
+ }).join('')+points.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="28" fill="${colors[i]}"/><text x="${x}" y="${y+9}" font-size="26" text-anchor="middle" fill="white">${L[i]}</text>`).join('')+'</svg>'
+}
+function paradox(){
+ const n=s.cycle,p=pairs[s.pair],w=duel(n,p).w,last=[...'АБВ'].find(c=>!p.includes(c)),q=w+last
+ return '<div class=grid>'+editor('cycle')+'<article class=panel>'+(revealed[2]?triangle(n)+'<div class=center>Стрелка от победителя к проигравшему · пунктир при ничьей</div>':'<b>Кто выиграет каждую из трёх пар?</b>')+'<p>Первая пара · голосование на выбывание</p>'+tabs(['А и Б','Б и В','В и А'],'pair','s.round=0;')+(s.round?match(n,p)+(w?' · далее '+last:' · нужен способ разрешить ничью')+'<br>':'')+(s.round===2?'Финал · '+match(n,q):btn(s.round?'Провести финал':'Провести первый тур','s.round++;render()','primary',!sum(n)||(s.round&&!w)))+'</article></div>'+question('Можно ли выбрать победителя порядком голосования?','В исходном цикле побеждает тот, кто пропускает первый тур. Измените первую пару и повторите эксперимент.')
+}
+function arrow(){
+ const order=s.changed?'БАВГ':'БВГА',points=r=>score([2,1],['АБВГ',r],true)
+ return '<div class=grid><div class=panel><b>Пять требований к общему порядку</b><ol>'+['Допустимы любые индивидуальные ранжирования.','Если все ставят А выше Б, общество тоже ставит А выше Б.','Нет диктатора, чьё мнение всегда решает исход.','Все пары сравнимы, общий порядок транзитивен.','Сравнение А и Б зависит только от того, как люди сравнивают А и Б.'].map(x=>'<li>'+x+'</li>').join('')+'</ol></div><div class=panel><b>Борда · 3, 2, 1, 0 баллов</b><p>Двое · А → Б → В → Г</p><p>Третий · '+[...order].join(' → ')+'</p>'+btn(s.changed?'Вернуть А на 4-е место':'Поднять А на 2-е место','s.changed=!s.changed;render()')+'<p>Третий по-прежнему ставит Б выше А.</p>'+(revealed[3]?table(['','А','Б','В','Г'],[['Было',...points('БВГА')],['Сейчас',...points(order)]])+'<h3>'+winner(points(order))+'</h3>':'')+'</div></div>'+question('Можно ли выполнить все пять требований?','Теорема Эрроу гарантирует, что при трёх и более вариантах такого универсального правила нет. У Борда сравнение меняется с Б > А на А > Б, хотя никто не поменял их взаимный порядок. Это иллюстрация нарушения пятого требования, а не доказательство теоремы.')
+}
+function strategy(){
+ const v=[4,2+s.k,3-s.k]
+ return '<p>Четверо за кино, двое за музей. Ещё трое предпочитают боулинг, затем музей и лишь потом кино.</p><div class=panel><b>Сколько сторонников боулинга проголосуют за музей?</b>'+tabs([0,1,2,3],'k')+bars(v)+'</div>'+question('Сколько человек должны сменить голос для победы музея?',winner(v)+'. При двух переходах — ничья, при трёх музей выигрывает 5 против 4. Это пример из теории игр. Выгода зависит от действий остальных.')+(revealed[4]?table(['Перешли','Кино','Музей','Боулинг'],[0,1,2,3].map(k=>[k,4,2+k,3-k])):'')
+}
+
+const outlines=['#813ab5','#07866b','#b93662','#916300','#3550bd']
+function cell(i){
+ if(s.paint)s.party[i]=s.party[i]==='О'?'С':'О'
+ else if(s.mode===2){
+ const d=s.district
+ if(s.map[i]===d)s.map[i]=-1
+ else if(s.map.filter(x=>x===d).length<5)s.map[i]=d
+ }
+ render()
+}
+function share(label,o,total){
+ return '<p>'+label+' · <b style="color:#ad4c23">О '+100*o/total+'%</b> / <b style="color:#2360a4">С '+100*(total-o)/total+'%</b></p><div class=track><i style="background:#d36a22;width:'+100*o/total+'%"></i><i style="background:#2360a4;flex:1"></i></div>'
+}
+function boundaries(){
+ const map=s.map.map((x,i)=>s.mode===0?Math.floor(i/5):s.mode===1?i%5:x),ds=districts(map,s.party),ok=ds.every(x=>x.ok),o=s.party.filter(x=>x==='О').length
+ const cells=map.map((d,i)=>{
+ const border=[i-5,i+1,i+5,i-1].map(j=>d<0||map[j]===d&&adjacent(i,j)?'transparent':outlines[d]).join(' ')
+ return btn('<small>'+(d<0?'':d+1)+'</small><b style="background:'+(s.party[i]==='О'?'#ca601d':'#2360a4')+'">'+s.party[i]+'</b>','cell('+i+')','cell',false,'style="border-color:'+border+';cursor:'+(s.paint||s.mode===2?'pointer':'default')+'"')
+ }).join('')
+ return tabs(['По горизонтали','По вертикали','Свои округа'],'mode','s.paint=false;')+'<div class=grid><div><div class=board>'+cells+'</div><div class=tabs>'+btn(s.paint?'Завершить смену цвета':'Менять цвет избирателей','s.paint=!s.paint;render()',s.paint?'active':'')+'</div></div><article class=panel>'+(s.paint?'Нажмите клетку, чтобы сменить партию.':s.mode===2?'Выберите округ и отметьте 5 клеток. Повторное нажатие снимает отметку. Связь только по сторонам.'+tabs([1,2,3,4,5],'district')+btn('Очистить границы','s.map.fill(-1);render()','compact'):'')+table(['Округ','О','С','Итог'],ds.map(({o,b,ok},i)=>['<b style="color:'+outlines[i]+'">'+(i+1)+'</b>',o,b,!ok?(o+b===5?'Разрыв':(o+b)+'/5'):revealed[5]?(o>b?'Оранжевые':'Синие'):'?']))+share('Голоса ('+o+' из 25 за О)',o,25)+(ok?(revealed[5]?share('Места',ds.filter(x=>x.o>2).length,5):''):'<p>Для подсчёта мест завершите все округа.</p>')+'</article></div>'+question('Каким образом 40% голосов могут дать большинство мест?','На исходной карте по горизонтали оранжевые выигрывают три округа с минимальным перевесом. По вертикали все пять достаются синим. Джерримендеринг — намеренное проведение границ в интересах одной стороны.')+'<p><a target="_blank" rel="noopener" href="https://olgaovodova.github.io/destroing_democracy/">Игра «Математика избирательных границ» ↗</a></p>'
+}
+function end(){
+ return ['Теория игр','Теория вероятностей','Теория общественного выбора'].map((x,i)=>'<div class=summary style="--c:'+colors[i]+'"><b>'+x+'</b>'+(revealed[6]?'<br>'+['Мои решения зависят от решений других людей.','Интуиция может подводить при оценке случайных событий.','Коллективный результат зависит и от мнений людей, и от правил принятия решений.'][i]:'')+'</div>').join('')+question('Где в обычной жизни мы сталкиваемся с этими явлениями?','Например, при выборе маршрута в час пик, оценке прогноза дождя и голосовании жильцов дома.')
+}
+const guide=[
+['Соберите по одному голосу. Нажимайте карточку за каждый голос, минус исправляет ошибку.','Первое место ничего не говорит о последних местах. При равенстве максимумов единственного лидера нет.','Кто согласился бы на второй вариант? А куда вы точно не пойдёте?'],
+['Прочитайте строки слева. Сравните три способа выбрать лидера, затем проверьте его попарно. Откройте «Все вместе».','А получает 4 первых места. Двое за Б в финале выбирают В, получается 5:4. По Борда Б получает 4 + 3 + 4 = 11, А и В по 8. Б обходит А 5:4 и В 6:3. При равенстве на проходном месте показаны все допустимые финалы.','Что важнее — число первых мест или приемлемость для большинства?'],
+['Вспомните нетранзитивные кубики прошлого занятия. Откройте схему, затем проведите два тура для каждой стартовой пары.','А сильнее Б, Б сильнее В, В сильнее А, каждый раз 2:1. Начало АБ даёт В, БВ даёт А, ВА даёт Б. Индивидуальные порядки транзитивны, большинство образует цикл. Ничья не определяет победителя.','Кому выгодно назначать первую пару?'],
+['Прочитайте требования. Попросите следить только за А и Б. Откройте баллы и поднимите А в третьем списке.','Б остаётся на 7, А растёт с 6 до 8. Двое всё так же ставят А выше Б, один — наоборот. Борда учитывает расстояние между местами и нарушает независимость от посторонних альтернатив. Это пример, не доказательство теоремы.','От какого из пяти требований вы готовы отказаться?'],
+['Вернитесь к первым местам девяти участников. По очереди переведите один, два и три голоса к музею.','При двух переходах 4:4, при трёх 4:5. Сторонникам В музей нравится больше кино. Как на первом занятии по теории игр, исход стратегии зависит от других игроков.','Есть ли смысл переходить в одиночку?'],
+['Посчитайте голоса, откройте итоги и смените горизонтали на вертикали. Предложите собрать пять своих округов. Проверьте смену партии без переноса границ.','У О десять из 25 голосов. По строкам у О 3, 3, 3, 1, 0 голосов и 60% мест. По столбцам везде по два и 0% мест. Джерримендеринг использует концентрацию или дробление голосов для преимущества на выборах.','Достаточно ли равенства округов по размеру для справедливости?'],
+['Дайте минуту вспомнить по одному примеру, затем раскройте три вывода и соберите ответы.','Стратегии взаимозависимы, интуиция о случайности ошибается, правила меняют коллективный выбор. Подходят пробки, прогноз погоды и выбор места встречи.','Какое правило вы предложите для следующего общего решения?']
+]
+function reset(){
+ const fresh=initial()
+ for(const key of [['votes'],['n','method'],['cycle','pair','round'],['changed'],['k'],['party','mode','map','district','paint'],[]][page])s[key]=fresh[key]
+ revealed[page]=false;render()
+}
+function go(i){page=i;render();window.scrollTo(0,0)}
+async function full(){try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{alert('Для полного экрана нажмите F11')}}
+function render(){
+ document.getElementById('app').innerHTML=`<header><span class=logo>Σ</span><div class="brand push">Математика здравого смысла<br><small>Урок 3 · Теория общественного выбора</small></div>${btn('↺ Сбросить','reset()')}${btn('Шпаргалка ведущего','help.showModal()')}${btn('⛶','full()','','','title="Полноэкранный режим" aria-label="Полноэкранный режим"')}</header><main><div class=spread><h1>${titles[page]}</h1>${page ? `<span class=time>◷ ${times[page]}–${times[page+1]} мин</span>` : ""}</div>${[poll,methods,paradox,arrow,strategy,boundaries,end][page]()}</main><footer>${btn('← Назад','go(page-1)','',!page)}<div class=steps>${titles.map((x,i)=>btn(i+1,'go('+i+')',page===i?'active':page>i?'done':'',false,'title="'+x+'"')).join('')}</div>${btn(page===6?'В начало ↺':'Далее →','go((page+1)%7)','primary')}</footer>`
+ document.getElementById('notes').innerHTML='<h2>'+titles[page]+'</h2>'+guide[page].map((x,i)=>'<h3>'+['Ход занятия','Разбор','Обсудите'][i]+'</h3>'+x).join('')
+}
+document.onkeydown=e=>{
+ if(document.querySelector('dialog').open||e.target.tagName==='INPUT')return
+ if(e.key==='ArrowRight'&&page<6)go(page+1)
+ if(e.key==='ArrowLeft'&&page)go(page-1)
+}
+render()
+</script></html>
