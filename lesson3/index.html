@@ -60,7 +60,7 @@ function districts(map,party){
 let page=0,s=initial(),revealed=Array(7).fill(false)
 const titles=['Куда пойдём?','Три способа голосовать','Парадокс Кондорсе','Теорема Эрроу','Стратегическое голосование','Математика избирательных границ','Итоги курса'],times=[0,5,18,30,38,45,57,60]
 const btn=(label,action,cls='',off=false,attr='')=>`<button class="${cls}" onclick="${action}" ${off?'disabled':''} ${attr}>${label}</button>`
-const tabs=(list,key,extra='')=>'<div class=tabs>'+list.map((x,i)=>btn(x,`s.${key}=${i};${extra}render()`,s[key]===i?'active':'')).join('')+'</div>'
+const tabs=(list,key,extra='')=>'<div class=tabs>'+list.map((x,i)=>btn(x,`${key==='method'&&s.method!==i?'revealed[1]=false;':''}s.${key}=${i};${extra}render()`,s[key]===i?'active':'')).join('')+'</div>'
 const question=(q,a)=>`<div class=question>${q}${btn(revealed[page]?'Скрыть ответ':'Показать ответ','revealed[page]=!revealed[page];render()','primary')}</div>`+(revealed[page]?'<p class=result>'+a+'</p>':'')
 const table=(heads,rows)=>'<table><thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
 const tally=v=>v.map((x,i)=>L[i]+' — '+x).join(' · ')
