@@ -29,11 +29,11 @@ p{margin:.25em 0}
 </style>
 <div id=app></div><dialog id=help><form method=dialog><button style="float:right">Закрыть ×</button></form><div id=notes></div></dialog>
 <script>
-const L='АБВГ', names=['Кино','Музей','Боулинг'],colors=['#2360a4','#ad4c23','#6844a0'],bg=['#dceafb','#fbe5d4','#ebe3fa']
-const ranks=['АБВ','ВБА','БВА','АВБ','БАВ','ВАБ'],pairs=['АБ','БВ','ВА'],sum=a=>a.reduce((x,y)=>x+y,0)
+const L='КМБ', arrowLabels='АБВГ', names=['Кино','Музей','Боулинг'],colors=['#2360a4','#ad4c23','#6844a0'],bg=['#dceafb','#fbe5d4','#ebe3fa']
+const ranks=['КМБ','БМК','МБК','КБМ','МКБ','БКМ'],pairs=['КМ','МБ','БК'],sum=a=>a.reduce((x,y)=>x+y,0)
 const initial=()=>({votes:[0,0,0],n:[4,3,2,0,0,0],cycle:[1,0,1,0,0,1],method:0,pair:0,round:0,changed:false,k:0,party:[...'ОООССССОООООСОСССССОССССС'],mode:0,map:Array(25).fill(-1),district:0,paint:false})
 function score(n,orders=ranks,borda=false){
- return [...L.slice(0,orders[0].length)].map(c=>sum(orders.map((r,i)=>n[i]*(borda?r.length-1-r.indexOf(c):+(r[0]===c)))))
+ return [...(orders[0].length===4?arrowLabels:L)].map(c=>sum(orders.map((r,i)=>n[i]*(borda?r.length-1-r.indexOf(c):+(r[0]===c)))))
 }
 function duel(n,p){
  const a=sum(ranks.map((r,i)=>r.indexOf(p[0])<r.indexOf(p[1])?n[i]:0)),b=sum(n)-a
@@ -43,7 +43,7 @@ function finals(n){
  const v=score(n),cut=[...v].sort((a,b)=>b-a)[1]
  return pairs.filter(p=>[...p].every(c=>v[L.indexOf(c)]>=cut)&&[...L.slice(0,3)].every((c,i)=>v[i]<=cut||p.includes(c)))
 }
-function cond(n){return [...'АБВ'].find(c=>pairs.filter(p=>duel(n,p).w===c).length===2)}
+function cond(n){return [...L].find(c=>pairs.filter(p=>duel(n,p).w===c).length===2)}
 function adjacent(i,j){return Math.abs(i%5-j%5)+Math.abs(Math.floor(i/5)-Math.floor(j/5))===1}
 function valid(ids){
  if(ids.length!==5)return false
@@ -65,7 +65,7 @@ const question=(q,a)=>`<div class=question>${q}${btn(revealed[page]?'Скрыт�
 const table=(heads,rows)=>'<table><thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
 const tally=v=>v.map((x,i)=>L[i]+' — '+x).join(' · ')
 function winner(v){
- const top=v.flatMap((x,i)=>x===Math.max(...v)?[L[i]]:[])
+ const top=v.flatMap((x,i)=>x===Math.max(...v)?[(v.length===4?arrowLabels:L)[i]]:[])
  return !sum(v)?'Нет голосов':top.length>1?'Ничья между '+top.join(', '):'Побеждает '+top[0]
 }
 const art=[
@@ -79,7 +79,7 @@ function poll(){return `<p class=muted>Соберите голоса за оди
 
 function editor(key){
  const n=s[key]
- return '<section class=panel><small>А · Кино　Б · Музей　В · Боулинг</small><br><b>Предпочтения · '+sum(n)+' чел.</b>'+table(['1-е','2-е','3-е','Человек'],ranks.map((r,i)=>[...[...r].map(c=>'<b style="color:'+colors[L.indexOf(c)]+'">'+c+'</b>'),btn('−',`s.${key}[${i}]--;resetRound()`,'compact',!n[i])+` <input type=number min=0 max=999 aria-label="Человек с порядком ${r}" value="${n[i]}" oninput="updateCount(this,'${key}',${i})" onblur="this.value=s.${key}[${i}]"> `+btn('+',`s.${key}[${i}]++;resetRound()`,'compact',n[i]>=999)]))+'</section>'
+ return '<section class=panel><small>К · Кино　М · Музей　Б · Боулинг</small><br><b>Предпочтения · '+sum(n)+' чел.</b>'+table(['1-е','2-е','3-е','Человек'],ranks.map((r,i)=>[...[...r].map(c=>'<b style="color:'+colors[L.indexOf(c)]+'">'+c+'</b>'),btn('−',`s.${key}[${i}]--;resetRound()`,'compact',!n[i])+` <input type=number min=0 max=999 aria-label="Человек с порядком ${r}" value="${n[i]}" oninput="updateCount(this,'${key}',${i})" onblur="this.value=s.${key}[${i}]"> `+btn('+',`s.${key}[${i}]++;resetRound()`,'compact',n[i]>=999)]))+'</section>'
 }
 function updateCount(el,key,i){
  s[key][i]=Math.min(999,Math.max(0,Math.floor(+el.value||0)))
@@ -116,7 +116,7 @@ function explain(i,n){
  if(n.every((x,j)=>x===initialCounts[j]))return originalNotes[i]
  const total=sum(n)
  if(!total)return 'Пока нет голосов. Добавьте избирателей, чтобы сравнить результаты.'
- const letters=[...'АБВ'],name=c=>names[L.indexOf(c)],v=score(n),b=score(n,ranks,true)
+ const letters=[...L],name=c=>names[L.indexOf(c)],v=score(n),b=score(n,ranks,true)
  const leaders=a=>letters.filter((c,j)=>a[j]===Math.max(...a))
  const first=leaders(v),points=leaders(b),f=finals(n),c=cond(n)
  if(i===0||i===2){
@@ -148,8 +148,8 @@ function triangle(n){
  }).join('')+points.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="28" fill="${colors[i]}"/><text x="${x}" y="${y+9}" font-size="26" text-anchor="middle" fill="white">${L[i]}</text>`).join('')+'</svg>'
 }
 function paradox(){
- const n=s.cycle,p=pairs[s.pair],w=duel(n,p).w,last=[...'АБВ'].find(c=>!p.includes(c)),q=w+last
- return '<div class=grid>'+editor('cycle')+'<article class=panel>'+(revealed[2]?triangle(n)+'<div class=center>Стрелка от победителя к проигравшему · пунктир при ничьей</div>':'<b>Кто выиграет каждую из трёх пар?</b>')+'<p>Первая пара · голосование на выбывание</p>'+tabs(['А и Б','Б и В','В и А'],'pair','s.round=0;')+(s.round?match(n,p)+(w?' · далее '+last:' · нужен способ разрешить ничью')+'<br>':'')+(s.round===2?'Финал · '+match(n,q):btn(s.round?'Провести финал':'Провести первый тур','s.round++;render()','primary',!sum(n)||(s.round&&!w)))+'</article></div>'+question('Можно ли выбрать победителя порядком голосования?','В исходном цикле побеждает тот, кто пропускает первый тур. Измените первую пару и повторите эксперимент.')
+ const n=s.cycle,p=pairs[s.pair],w=duel(n,p).w,last=[...L].find(c=>!p.includes(c)),q=w+last
+ return '<div class=grid>'+editor('cycle')+'<article class=panel>'+(revealed[2]?triangle(n)+'<div class=center>Стрелка от победителя к проигравшему · пунктир при ничьей</div>':'<b>Кто выиграет каждую из трёх пар?</b>')+'<p>Первая пара · голосование на выбывание</p>'+tabs(pairs.map(p=>p[0]+' и '+p[1]),'pair','s.round=0;')+(s.round?match(n,p)+(w?' · далее '+last:' · нужен способ разрешить ничью')+'<br>':'')+(s.round===2?'Финал · '+match(n,q):btn(s.round?'Провести финал':'Провести первый тур','s.round++;render()','primary',!sum(n)||(s.round&&!w)))+'</article></div>'+question('Можно ли выбрать победителя порядком голосования?','В исходном цикле побеждает тот, кто пропускает первый тур. Измените первую пару и повторите эксперимент.')
 }
 function arrow(){
  const order=s.changed?'БАВГ':'БВГА',points=r=>score([2,1],['АБВГ',r],true)
@@ -186,10 +186,10 @@ function end(){
 }
 const guide=[
 ['Соберите по одному голосу. Нажимайте карточку за каждый голос, минус исправляет ошибку.','Первое место ничего не говорит о последних местах. При равенстве максимумов единственного лидера нет.','Кто согласился бы на второй вариант? А куда вы точно не пойдёте?'],
-['Прочитайте строки слева. Сравните три способа выбрать лидера, затем проверьте его попарно. Откройте «Все вместе».','А получает 4 первых места. Двое за Б в финале выбирают В, получается 5:4. По Борда Б получает 4 + 3 + 4 = 11, А и В по 8. Б обходит А 5:4 и В 6:3. При равенстве на проходном месте показаны все допустимые финалы.','Что важнее — число первых мест или приемлемость для большинства?'],
-['Вспомните нетранзитивные кубики прошлого занятия. Откройте схему, затем проведите два тура для каждой стартовой пары.','А сильнее Б, Б сильнее В, В сильнее А, каждый раз 2:1. Начало АБ даёт В, БВ даёт А, ВА даёт Б. Индивидуальные порядки транзитивны, большинство образует цикл. Ничья не определяет победителя.','Кому выгодно назначать первую пару?'],
+['Прочитайте строки слева. Сравните три способа выбрать лидера, затем проверьте его попарно. Откройте «Все вместе».','К получает 4 первых места. Двое за М в финале выбирают Б, получается 5:4. По Борда М получает 4 + 3 + 4 = 11, К и Б по 8. М обходит К 5:4 и Б 6:3. При равенстве на проходном месте показаны все допустимые финалы.','Что важнее — число первых мест или приемлемость для большинства?'],
+['Вспомните нетранзитивные кубики прошлого занятия. Откройте схему, затем проведите два тура для каждой стартовой пары.','К сильнее М, М сильнее Б, Б сильнее К, каждый раз 2:1. Начало КМ даёт Б, МБ даёт К, БК даёт М. Индивидуальные порядки транзитивны, большинство образует цикл. Ничья не определяет победителя.','Кому выгодно назначать первую пару?'],
 ['Прочитайте требования. Попросите следить только за А и Б. Откройте баллы и поднимите А в третьем списке.','Б остаётся на 7, А растёт с 6 до 8. Двое всё так же ставят А выше Б, один — наоборот. Борда учитывает расстояние между местами и нарушает независимость от посторонних альтернатив. Это пример, не доказательство теоремы.','От какого из пяти требований вы готовы отказаться?'],
-['Вернитесь к первым местам девяти участников. По очереди переведите один, два и три голоса к музею.','При двух переходах 4:4, при трёх 4:5. Сторонникам В музей нравится больше кино. Как на первом занятии по теории игр, исход стратегии зависит от других игроков.','Есть ли смысл переходить в одиночку?'],
+['Вернитесь к первым местам девяти участников. По очереди переведите один, два и три голоса к музею.','При двух переходах 4:4, при трёх 4:5. Сторонникам боулинга музей нравится больше кино. Как на первом занятии по теории игр, исход стратегии зависит от других игроков.','Есть ли смысл переходить в одиночку?'],
 ['Посчитайте голоса, откройте итоги и смените горизонтали на вертикали. Предложите собрать пять своих округов. Проверьте смену партии без переноса границ.','У О десять из 25 голосов. По строкам у О 3, 3, 3, 1, 0 голосов и 60% мест. По столбцам везде по два и 0% мест. Джерримендеринг использует концентрацию или дробление голосов для преимущества на выборах.','Достаточно ли равенства округов по размеру для справедливости?'],
 ['Дайте минуту вспомнить по одному примеру, затем раскройте три вывода и соберите ответы.','Стратегии взаимозависимы, интуиция о случайности ошибается, правила меняют коллективный выбор. Подходят пробки, прогноз погоды и выбор места встречи.','Какое правило вы предложите для следующего общего решения?']
 ]
