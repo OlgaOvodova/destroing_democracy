@@ -40,7 +40,7 @@ let page=0, states=[],s
 function go(i,reset=false){
  page=i
  if(reset)states[i]=null
- s=states[i]??= [{},{n:15},{p:1,t:100,f:10,k:0},{car:rnd(3),wins:0,total:0},{hist:Array(13).fill(0),sum:7},{n:5,h:0,total:0},{}][i]
+ s=states[i]??= [{},{n:10},{p:1,t:100,f:10,k:0},{car:rnd(3),wins:0,total:0},{hist:Array(13).fill(0),sum:7},{n:5,h:0,total:0},{}][i]
  if(!i&&!s.lines)pair()
  render();scrollTo(0,0)
 }
