@@ -1,0 +1,150 @@
+<!doctype html><html lang="ru"><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><title>Теория вероятностей · Почему нельзя доверять интуиции? · Математика здравого смысла</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#172f39;background:#f5f6f2;font:clamp(17px,1.42vw,24px)/1.4 'Segoe UI',sans-serif}button,input,select{font:inherit;color:inherit}button,select{border:1px solid #ccd6d4;background:white;border-radius:11px;padding:.46em .83em;cursor:pointer;font-weight:600}button:hover:enabled{box-shadow:0 0 0 2px #649d96}button:disabled{opacity:.42;cursor:default}header,footer,.row,.tabs,.spread{display:flex;align-items:center;gap:.65em;flex-wrap:wrap}header,footer{background:white;padding:.78em 4%;font-size:.9em}header{border-bottom:1px solid #dde4de}footer{border-top:1px solid #dde4de;margin-top:auto}#app{min-height:100dvh;display:flex;flex-direction:column}.push{margin-right:auto}.brand{font-weight:700;line-height:1.28}.muted,small{color:#516771;font-weight:400}.logo,.primary,.active{background:#12695f;color:white;border-color:#12695f}.logo{padding:.2em .48em;border-radius:12px;font: bold 1.65em Georgia}main{width:min(92%,1450px);margin:auto;padding:1.25em 0}.spread{justify-content:space-between}h1{font-size:clamp(32px,3.55vw,64px);letter-spacing:-.04em;margin:0;line-height:1.15}h2,h3,p{margin:.45em 0}h2{font-size:1.32em}.panel,.question{background:white;border:1px solid #dde3df;border-radius:20px;padding:1.1em}.question{background:#e5efeb;border:none;font-size:1.13em;font-weight:600;display:flex;gap:1em;align-items:center;justify-content:space-between;margin-top:1em}.question button{flex:none;font-size:.84em}.grid,.cards{display:grid;grid-template-columns:1fr 1.24fr;gap:1em;margin-top:1em}.cards{grid-template-columns:repeat(3,1fr)}.choice{position:relative;text-align:left;background:var(--bg);border:none;border-radius:20px;color:var(--c);padding:1em 1.15em;overflow:hidden}.choice svg{position:absolute;width:40%;height:90%;right:3%;top:4%}.choice strong{display:block;font-size:1.57em;letter-spacing:-.03em}.choice span{display:inline-block;background:white;border-radius:10px;padding:.32em .7em;margin-top:.7em}.bars{display:grid;gap:.6em;margin-top:.7em}.bar{display:grid;grid-template-columns:8em 1fr 3em 3em 2em;align-items:center;gap:.5em}.track{background:#eff2f1;border-radius:8px;overflow:hidden;height:1.15em;display:flex}.track i{display:block;height:100%}.bar button,.compact{padding:.1em .5em}.bar b{text-align:right;font-size:1.2em}.tabs{margin:.8em 0;font-size:.92em}.steps{display:flex;gap:.4em;margin:auto}.steps button{border:none;width:2.2em;padding:.35em 0}.done{background:#e3efeb}table{width:100%;border-collapse:collapse;text-align:center}td,th{padding:.32em;border-bottom:1px solid #dde5e4}input{width:4em;text-align:center;border:1px solid #b9c9c6;border-radius:8px;padding:.13em}dialog{border:none;border-radius:18px;width:min(720px,94%);color:inherit;padding:1.5em}dialog::backdrop{background:#10293088}.board{display:grid;grid-template-columns:repeat(5,1fr);max-width:410px;margin:auto}.cell{aspect-ratio:1;border-radius:0;padding:0;border:4px solid transparent;box-shadow:inset 0 0 0 1px #ccd7da;position:relative}.cell small{position:absolute;top:0;left:2px;font-size:.65em}.cell b{display:inline-grid;place-items:center;width:1.8em;height:1.8em;border-radius:50%;color:white}a{color:#11665f}.result{color:#11665f;font-weight:700}.center{text-align:center}.pair{max-width:340px;width:100%;display:block;margin:auto}li{margin:.5em 0}.summary{font-size:1.23em;padding:1em;border-left:7px solid var(--c);margin:.7em 0;background:white;border-radius:10px}
+@media(max-width:850px){.grid,.cards{grid-template-columns:1fr}.question{flex-wrap:wrap}.choice svg{width:32%}.bar{grid-template-columns:6em 1fr 2em 3em 2em;gap:.2em}.steps{order:-1;width:100%;justify-content:center}.panel{padding:.7em}.steps button{width:2em}footer{justify-content:space-between}.panel{min-width:0}table{font-size:.89em}}
+@media(min-width:851px) and (max-height:900px){
+body{font-size:clamp(16px,2.25vh,20px)}
+header,footer{padding:.45em 4%}
+h1{font-size:2.2em}
+main{padding:.45em 0}
+.panel,.question{padding:.65em .9em}
+.tabs,.grid,.question,.cards{margin-top:.55em}
+.tabs{margin-bottom:.4em}
+td,th{padding:.18em}
+.pair{width:245px}
+.board{width:min(100%,42vh)}
+p{margin:.25em 0}
+.summary{padding:.65em}
+.choice{padding:.8em 1.15em}
+}
+.explanation{margin-top:.7em;border-top:2px solid #c5ddd6;padding-top:.7em;line-height:1.45;color:#174e48}
+</style>
+
+<div id=app></div><dialog id=help><form method=dialog><button style="float:right">Закрыть ×</button></form><div id=notes></div></dialog>
+<script>
+const titles=["Как выглядит случайность?","Парадокс дней рождения","Вы действительно больны?","Парадокс Монти Холла","Почему семь выпадает чаще двенадцати?","Ошибка игрока","Итоги занятия"], explanations=[["Когда мы пытаемся изобразить случайность, нам хочется, чтобы орлы и решки регулярно чередовались. Длинные серии одинаковых результатов кажутся подозрительными.","Но настоящая случайность вовсе не обязана выглядеть равномерно. При честном подбрасывании монеты вполне могут появляться четыре, пять и даже больше орлов подряд.","По одной короткой последовательности нельзя достоверно определить, как именно она была получена. Здесь мы знаем ответ, потому что сами использовали два разных способа генерации.","Наша интуиция часто ожидает от случайности гораздо больше порядка, чем в ней есть на самом деле"],["Удивительно, но достаточно всего 23 человек. Вероятность того, что хотя бы у двоих совпадут дни рождения, составит примерно 50,7%.","Почему так мало?","Мы часто представляем себе, что все остальные должны совпасть по дню рождения с каким-то конкретным человеком. Но это совсем другая задача.","Нас устраивает совпадение между любыми двумя людьми. А среди 23 человек существует 253 различные пары!","Чтобы вычислить вероятность совпадения, удобнее сначала найти вероятность того, что все дни рождения различны.","У первого человека день рождения может быть любым. У второго он должен отличаться от первого — остаётся 364 дня из 365. У третьего — 363 дня из 365. И так далее.","Вычислив вероятность отсутствия совпадений, вычитаем её из единицы"],["Положительный результат теста ещё не означает, что вероятность болезни составляет 90% или 100%.","Посмотрим на 1000 человек. Из них больны только десять. Тест правильно обнаружит всех десятерых.","Но здоровых людей гораздо больше — 990. Даже если тест ошибается только у 10% из них, мы получим 99 ложноположительных результатов.","Всего положительный результат получили 109 человек, а действительно больны из них только десять.","Поэтому вероятность болезни составляет примерно 9,2%.","Здесь важно не только то, насколько хорошо работает тест, но и то, насколько распространена болезнь.","Этот способ рассуждения связан с формулой Байеса. Чтобы оценить вероятность события после получения новой информации, необходимо учитывать и исходную вероятность события"],["Когда мы впервые выбираем дверь, вероятность угадать автомобиль составляет 1/3. Вероятность того, что автомобиль находится за одной из двух других дверей, составляет 2/3.","Ведущий не просто случайно открывает дверь. Он знает, где автомобиль, и намеренно открывает дверь с козой.","Если наш первый выбор был правильным, при смене двери мы проиграем. Это происходит в одном случае из трёх.","Если наш первый выбор был неправильным, ведущий обязательно уберёт вторую козу, и смена двери приведёт нас к автомобилю. Это происходит в двух случаях из трёх.","Поэтому стратегия смены двери даёт вероятность выигрыша 2/3, а сохранение первоначального выбора — только 1/3.","То, как именно мы получили информацию, имеет значение"],["Каждый кубик имеет шесть равновероятных результатов. Поэтому при броске двух независимых кубиков существует 36 равновероятных пар результатов.","Но возможные суммы не равновероятны.","Сумму 12 можно получить только одним способом: 6 + 6.","А сумму 7 можно получить шестью способами: 1 + 6, 2 + 5, 3 + 4, 4 + 3, 5 + 2, 6 + 1.","Поэтому вероятность получить 12 равна 1/36, а вероятность получить 7 — 6/36, то есть 1/6.","Сумма 7 выпадает в шесть раз чаще суммы 12 в смысле теоретической вероятности.","Прежде чем считать вероятность, необходимо разобраться, какие именно исходы равновероятны"],["После пяти орлов подряд хочется сказать, что теперь наверняка должна выпасть решка. Ведь равновесие должно восстановиться!","Но у монеты нет памяти. Если она честная и броски независимы, вероятность следующего орла по-прежнему составляет 1/2, как и вероятность решки.","При этом вероятность выпадения шести орлов подряд, если мы ещё не начали бросать монету, составляет всего 1/64.","Это два разных вопроса:","- Какова вероятность получить шесть орлов подряд?\n- Какова вероятность получить ещё одного орла, если пять уже выпали?","В первом случае все шесть бросков ещё впереди. Во втором случае пять результатов уже известны, и случайным остаётся только один бросок.","Ожидание того, что случайность должна компенсировать предыдущие результаты, называется ошибкой игрока"]], conclusions=["Случайность не обязана выглядеть равномерно.","Большое количество возможных пар увеличивает вероятность совпадений.","Новая информация должна оцениваться с учётом исходной вероятности.","Важно, каким способом мы получили информацию.","Не все возможные результаты равновероятны.","Независимые случайные события не помнят предыдущих результатов."]
+</script>
+<style>
+.panel{margin-top:.65em;min-width:0}.grid .panel{margin:0}.matrix{display:grid;gap:.22em;margin:.55em 0}.matrix>*{width:100%;display:block}.warm{background:#ffdf9a;color:#663c09}.cool{background:#c9e8e1}.matrix svg{border-radius:16%}.seq{max-width:min(100%,108vh);margin:.32em auto}.seq svg{max-height:6.8vh}.center svg{vertical-align:middle}.row{margin:.48em 0}.door{width:28%;max-width:180px;aspect-ratio:3/4;background:#225650;color:white;border:7px double #b5d6cb;font-size:1.55em;padding:.1em}.door:disabled{opacity:1}.door.open{background:#ecf3f0;color:#163d40}.door.pick{outline:4px solid #d38b23}.door svg{width:92%}.plot{display:flex;height:10em;align-items:end;gap:1%}.plot button{width:8.18%;padding:0;border:none;font-size:.85em}.plot i{display:block;background:#31897c;border-radius:5px;margin:3px}.plot .warm i{background:#b26a12}.matrix button{padding:.25em 0}.answer{max-width:1000px;margin:1em auto}.answer p{margin:.75em 0}.row.center{justify-content:center}footer{position:sticky;bottom:0;z-index:2}svg{max-width:100%}input{width:4.6em}
+@media(max-width:850px){footer{position:static}.steps{gap:.15em}.plot button{font-size:.68em}.seq{grid-template-columns:repeat(10,1fr)!important}.grid>*{min-width:0}}
+</style>
+<script>
+const arr=(n,f)=>Array.from({length:n},(_,i)=>f(i)),map=(n,f)=>arr(n,f).join(''),rnd=n=>Math.floor(Math.random()*n)
+const num=x=>x.toLocaleString('ru-RU',{maximumFractionDigits:4}),pct=x=>num(100*x)+' %'
+const btn=(t,a,c='',d=false)=>'<button class="'+c+'" onclick="'+a+'" '+(d?'disabled':'')+'>'+t+'</button>'
+const panel=t=>'<section class=panel>'+t+'</section>', grid=(a,b)=>'<div class=grid>'+panel(a)+panel(b)+'</div>'
+const row=t=>'<div class=row>'+t+'</div>', batches=(f,ns=[10,100,1000,10000])=>ns.map(n=>btn('× '+num(n),f+'('+n+')')).join('')
+const field=(label,key,min,max)=>'<label>'+label+' <input type=number min='+min+' max='+max+' value='+s[key]+' onchange="change(this,\''+key+'\')"></label>'
+const tips=['Сначала соберите голоса за А и Б. Включите подсветку и статистику. Повторите опыт. Всегда ли самая длинная серия указывает на случайную строку?','Запишите прогнозы. Сравните группы из 22 и 23 человек. После раскрытия найдите на графике пересечение с уровнем 50 %.','Соберите оценки в процентах. Открывайте этапы по одному. Затем измените распространённость с 1 до 10 %. Что стало с числом ложных срабатываний?','Попросите участника выбрать дверь и обосновать решение после подсказки. Сравните стратегии на 10 и 10 000 играх.','Предложите поставить на сумму. Проведите серию. После раскрытия выберите 7 и 12 и пересчитайте выделенные пары.','Каждый опыт начинается с одной и той же заданной серии. Сравните прогнозы после одного и десяти орлов.','Вернитесь к любому опыту по номеру. Предложите привести пример из жизни.']
+let page=0, states=[],s
+function go(i,reset=false){
+ page=i
+ if(reset)states[i]=null
+ s=states[i]??= [{},{n:15},{p:1,t:100,f:10,k:0},{car:rnd(3),wins:0,total:0},{hist:Array(13).fill(0),sum:7},{n:5,h:0,total:0},{}][i]
+ if(!i&&!s.lines)pair()
+ render();scrollTo(0,0)
+}
+function change(el,key){
+ s[key]=Math.min(+el.max,Math.max(+el.min,Math.round(+el.value)))
+ if(page===1)Object.assign(s,{days:null,total:0})
+ if(page===5)Object.assign(s,{last:null,total:0,h:0})
+ render()
+}
+function answer(q,extra=''){
+ return '<div class=question>'+q+btn(s.show?'Скрыть ответ':'Показать ответ','reveal()','primary')+'</div>'+(s.show?'<div id=solution class="panel answer"><h2>Разбор</h2>'+extra+( [2,5].includes(page)?'<h3>Исходный пример</h3>':'')+explanations[page].map(x=>'<p>'+x.replaceAll('\n','<br>')+'</p>').join('')+'</div>':'')
+}
+function reveal(){s.show=!s.show;if(page===2)s.k=s.show?4:3;render();if(s.show)document.querySelector('#solution').scrollIntoView()}
+function render(){
+ document.querySelector('#notes').innerHTML='<h2>'+titles[page]+'</h2>'+tips[page]+'<p>← и → для перехода между темами. Сброс действует на текущий экран.</p>'
+ document.querySelector('#app').innerHTML='<header><span class=logo>Σ</span><div class="brand push">Математика здравого смысла<br><small>Урок 2 · Теория вероятностей</small></div>'+btn('↺ Сбросить','go(page,true)')+btn('Шпаргалка ведущего','document.querySelector(\'#help\').showModal()')+btn('⛶','document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()').replace('<button','<button title="Полноэкранный режим" aria-label="Полноэкранный режим"')+'</header><main>'+(page?'':'<small>Теория вероятностей · Почему нельзя доверять интуиции?</small>')+'<h1>'+titles[page]+'</h1>'+[coins,birth,test,doors,dice,gambler,end][page]()+'</main><footer>'+btn('← Назад','go(page-1)','',!page)+'<div class=steps>'+titles.map((x,i)=>btn(i+1,'go('+i+')',i===page?'active':i<page?'done':'').replace('<button','<button title="'+x+'"')).join('')+'</div>'+btn(page===6?'В начало ↺':'Далее →','go((page+1)%7)','primary')+'</footer>'
+}
+document.onkeydown=e=>{if(e.target.tagName==='INPUT'||document.querySelector('dialog').open)return
+ if(e.key==='ArrowRight'&&page<6)go(page+1)
+ if(e.key==='ArrowLeft'&&page)go(page-1)}
+function coin(v,c='',width='100%'){
+ return '<svg class="'+c+'" width="'+width+'" viewBox="0 0 64 64" role="img" aria-label="'+['Решка','Орёл','Следующий бросок'][v]+'"><circle cx="32" cy="32" r="28" fill="'+['#dde7ed','#ffda87','#fff'][v]+'" stroke="#57676b" stroke-width="2"/><circle cx="32" cy="32" r="24" stroke="#756957" stroke-dasharray="2 2" fill="none"/>'+(v===1?'<path fill="#724417" d="M32 46L25 51 28 39 15 43 21 36 13 32 19 31 12 20 27 26 30 30 30 20 26 19 30 15 36 16 35 29 51 20 46 31 52 32 44 36 49 43 36 39 39 51Z"/>':'<text x="32" y="44" text-anchor="middle" fill="#284659" font-size="35" font-family="Georgia">'+(v?'?':'1')+'</text>')+'</svg>'
+}
+function pair(){
+ const fake=[rnd(2)]
+ while(fake.length<30){let v=fake.at(-1);fake.push(fake.at(-2)===v||Math.random()<.78?1-v:v)}
+ s.real=rnd(2);s.lines=[arr(30,()=>rnd(2)),fake];if(s.real)s.lines.reverse()
+ s.show=false
+}
+function stats(a){
+ let run=0,long=0,changes=0
+ const marks=a.map((v,i)=>{if(i&&v!==a[i-1])changes++
+ run=v===a[i-1]?run+1:1;long=Math.max(long,run);return changes})
+ return {long,changes,h:a.filter(Boolean).length,marks}
+}
+function coins(){
+ return row(btn('Новая пара','pair();render()','primary')+btn('Подсветить серии','s.mark=!s.mark;render()',s.mark?'active':'')+btn('Статистика','s.count=!s.count;render()',s.count?'active':'')+'Золотая — орёл, серебряная — решка')+s.lines.map((a,i)=>{
+ let {h,long,changes,marks}=stats(a)
+ return panel('<b>'+('АБ'[i])+'</b> · 30 бросков'+(s.show?(i===s.real?' · Случайная':' · Имитация'):'')+'<div class="matrix seq" style="grid-template-columns:repeat(15,1fr)">'+a.map((v,j)=>coin(v,s.mark&&(a[j-1]===v||a[j+1]===v)?v?'warm':'cool':'')).join('')+'</div>'+(s.count?'Орлов '+h+' · Решек '+(30-h)+' · Смен '+changes+' · Самая длинная серия '+long:''))
+ }).join('')+answer('Какую последовательность дала монета, а какую, скорее всего, придумал человек, стараясь изобразить случайность?','<h2 class=result>'+('АБ'[s.real])+' — независимые броски. '+('БА'[s.real])+' — имитация.</h2><p>В имитации после одиночного результата сторона меняется с вероятностью 78 %, после двух одинаковых — обязательно.</p>')
+}
+const person='<circle cx="5" cy="3" r="2.6"/><path d="M1 12V8Q1 6 5 6T9 8V12H7V18H3V12Z"/>'
+function prob(n){let p=1;for(let i=1;i<n;i++)p*=1-i/365;return 1-p}
+function sample(n){
+ s.hits=0;s.total=n
+ for(let i=0;i<n;i++){s.days=arr(s.n,()=>rnd(365));if(new Set(s.days).size<s.n)s.hits++}
+ render()
+}
+function birth(){
+ const n=s.n,d=s.days,match=i=>d&&d.indexOf(d[i])!==d.lastIndexOf(d[i])
+ return '<p>Сколько человек нужно, чтобы вероятность совпадения дней рождения хотя бы у двоих превысила 50 %? Назовите свою оценку.</p>'+row(field('Человек','n',2,100)+btn('Назначить дни рождения','sample(1)','primary')+batches('sample',[100,1000]))+panel('<div class=matrix style="grid-template-columns:repeat(auto-fit,minmax(3.1em,1fr));text-align:center">'+map(n,i=>'<div class="'+(match(i)?'warm':'')+'"><svg height="1.8em" viewBox="0 0 10 18" fill="'+(match(i)?'#924408':'#32776f')+'">'+person+'</svg><br>'+(d?new Date(Date.UTC(2025,0,1+d[i])).toISOString().slice(5,10).split('-').reverse().join('.'):'—')+'</div>')+'</div>'+(d?'<b>Групп с совпадениями — '+s.hits+' из '+s.total+' ('+pct(s.hits/s.total)+').</b> Последняя группа — '+(d.some((_,i)=>match(i))?'совпадения выделены.':'совпадений нет.'):'365 равновероятных дней. Даты рождения независимы.'))+answer('Чем отличается совпадение у любой пары от совпадения с вашим днём рождения?',grid('<h3>В группе из '+n+' человек</h3>Любая из '+n*(n-1)/2+' пар<h2 class=result>'+pct(prob(n))+'</h2>1 − ∏ (365 − i)/365, где i от 1 до '+(n-1)+'<p>С одним заданным участником</p><h2>'+pct(1-(364/365)**(n-1))+'</h2>1 − (364/365)<sup>'+(n-1)+'</sup><p>Здесь каждый из остальных сравнивается только с вами.</p>','<b>Вероятность совпадения у любой пары</b><svg viewBox="0 0 380 205" width="100%" font-size="14">'+[0,50,100].map(y=>'<text x="0" y="'+(174-y*1.5)+'">'+y+'%</text><path stroke="#b3c5bf" d="M44 '+(170-y*1.5)+'h320"/>').join('')+'<polyline fill="none" stroke="#12695f" stroke-width="4" points="'+arr(100,i=>(44+3.2*(i+1))+','+(170-150*prob(i+1))).join(' ')+'"/><circle fill="#bd5719" r="6" cx="'+(44+n*3.2)+'" cy="'+(170-150*prob(n))+'"/>'+[2,23,50,75,100].map(i=>'<text text-anchor="middle" x="'+(44+i*3.2)+'" y="188">'+i+'</text>').join('')+'</svg>Число человек'))
+}
+function bayes(p,t,f){
+ let ill=10*p,a=ill*t/100,b=(1000-ill)*f/100
+ return {ill,a,b,r:a+b?a/(a+b):null}
+}
+function test(){
+ let {p,t,f,k}=s,{ill,a,b,r}=bayes(p,t,f),A=Math.round(a),B=Math.round(b)
+ const result=r===null?'Положительных результатов нет. Условная вероятность не определена.':num(a)+' / '+num(a+b)+' ≈ '+pct(r)
+ let info='Больны '+ill+' · Здоровы '+(1000-ill), pos='Больные с «+» '+num(a)+' · Здоровые с «+» '+num(b)+' · Всего «+» '+num(a+b)
+ return '<p>Условная болезнь встречается у '+p+' % населения. Тест даёт «+» у '+t+' % больных и у '+f+' % здоровых. Вы получили «+». Какова вероятность болезни? Назовите оценку.</p>'+row(field('Болезнь, %','p',0,100)+field('«+» у больных, %','t',0,100)+field('Ложный «+», %','f',0,100))+row(['Все 1000','Больные и здоровые','Тест','Только «+»','Доля больных'].map((x,i)=>btn((i+1)+'. '+x,'s.k='+i+';s.show='+ (i===4)+';render()',i===k?'active':'')).join(''))+grid('<h3>Ожидаемые числа</h3>'+(k?info:'1000 человек до тестирования')+(k>=2?'<p style="color:#994500">'+pos+'</p>'+(k===2?'С отрицательным тестом — '+num(1000-a-b):''):'')+(k===4?'<h2 class=result>'+result+'</h2>':'')+'<p><small>На рисунке числа округлены до целых. Учебная модель с условными параметрами, не оценка конкретного медицинского теста.</small></p>','<svg viewBox="0 0 600 400" style="display:block;width:100%;max-height:39vh"><defs><g id="man">'+person+'</g></defs>'+map(1000,i=>{
+ let sick=i<ill,positive=sick?i<A:i<ill+B
+ if(k>=3&&!positive)return ''
+ return '<use href="#man" x="'+i%50*12+'" y="'+Math.floor(i/50)*20+'" fill="'+(!k?'#52787a':k===1?sick?'#12695f':'#aabbbd':positive?sick?'#12695f':'#cb671d':'#d0dadd')+'"/>'
+ })+'</svg>'+(k?'Зелёные — больные'+(k===1?' · Серые — здоровые':' с «+» · Оранжевые — здоровые с «+»'+(k===2?' · Серые — «−»':'')):''))+answer('Кого нужно оставить в знаменателе после получения «+»?', '<h2>'+result+'</h2>'+info+'<p>'+pos+'</p>Делим ожидаемое число больных с «+» на ожидаемое число всех положительных тестов до округления.')
+}
+function trial(car,first){
+ let possible=[0,1,2].filter(i=>i!==car&&i!==first),open=possible[rnd(possible.length)]
+ return {first,open,swap:3-first-open}
+}
+function auto(n){
+ for(let i=0;i<n;i++){let c=rnd(3);s.wins+=trial(c,rnd(3)).swap===c}
+ s.total+=n;render()
+}
+const carArt='<path fill="#168178" d="M8 57V38L23 34 35 15H69L83 34 94 39V57Z"/><path fill="white" d="M30 34L40 20H50V34M55 20H66L76 34H55"/><circle cx="27" cy="56" r="10"/><circle cx="76" cy="56" r="10"/>'
+const goat='<path fill="#997753" d="M37 24Q19 15 32 2Q32 17 45 18H55Q68 17 68 2Q81 15 63 24L87 18Q85 35 67 34L59 55 50 68 41 55 33 34Q15 35 13 18Z"/><circle cx="41" cy="32" r="3"/><circle cx="59" cy="32" r="3"/><path d="M45 47H55L50 52Z"/>'
+function doors(){
+ let {first,open,swap,final,car,wins,total}=s
+ return '<p>За дверями автомобиль и две козы. Выберите дверь. Ведущий знает, где приз, всегда открывает другую дверь с козой и предлагает смену. Если подходят две двери, он выбирает случайно.</p>'+grid('<div class="row center">'+map(3,i=>{
+ let visible=i===open||final!=null
+ return btn((i+1)+'<br>'+(visible?'<svg viewBox="0 0 100 70">'+(i===car?carArt:goat)+'</svg><br><small style="font-size:.55em">'+(i===car?'Автомобиль':'Коза')+'</small>':'<br>·'),'Object.assign(s,trial(s.car,'+i+'));render()','door '+(visible?'open ':'')+((final??first)===i?'pick':''),first!=null)
+ })+'</div>'+row(final!=null?'<b>'+(final===car?'Вы выиграли автомобиль!':'Вам досталась коза.')+'</b>':first!=null?btn('Остаться · '+(first+1),'s.final=s.first;render()')+btn('Сменить · '+(swap+1),'s.final=s.swap;render()','primary'):'Выберите одну из трёх дверей.')+btn('Новая игра','s={car:rnd(3),wins:s.wins,total:s.total,show:s.show};states[page]=s;render()'),'<h2>Сравнить стратегии</h2>В каждой игре проверим оба решения при одном первом выборе.'+row(batches('auto'))+'Игр — '+num(total)+(total?[wins,total-wins].map((w,i)=>'<h3>'+(i?'Оставаться':'Менять')+' · '+num(w)+' побед · '+pct(w/total)+'</h3><div class=track><i style="background:'+(i?'#ca812e':'#12695f')+';width:'+w/total*100+'%"></i></div>').join(''):''))+answer('Остались две закрытые двери. Значит ли это, что шансы теперь 50 на 50?', 'Допустим, сначала выбрали дверь 1.<table><tr><th>Автомобиль</th><th>Открыта</th><th>Остаться</th><th>Сменить</th></tr>'+map(3,i=>'<tr><td>'+(i+1)+'</td><td>'+['2 или 3','3','2'][i]+'</td><td>'+(i?'Коза':'Автомобиль')+'</td><td>'+(i?'Автомобиль':'Коза')+'</td></tr>')+'</table>')
+}
+function die(n,color){
+ return '<svg width="30%" viewBox="0 0 100 100" aria-label="'+(n||'Кубик')+'"><rect x="3" y="3" width="94" height="94" rx="18" fill="'+color+'"/>'+(n?['','4','08','048','0268','02468','023568'][n].split('').map(v=>'<circle fill="white" r="8" cx="'+(24+26*(v%3))+'" cy="'+(24+26*Math.floor(v/3))+'"/>').join(''):'<text x="50" y="69" fill="white" text-anchor="middle" font-size="54">?</text>')+'</svg>'
+}
+function roll(n){
+ for(let i=0;i<n;i++){s.a=rnd(6)+1;s.b=rnd(6)+1;s.hist[s.a+s.b]++}
+ render()
+}
+function dice(){
+ let {a,b,hist,sum}=s,total=hist.reduce((x,y)=>x+y),max=Math.max(1,...hist),ways=6-Math.abs(7-sum)
+ return '<p>При броске двух независимых честных кубиков получаются суммы от 2 до 12. Все ли они одинаково вероятны?</p>'+grid('<div class=center>'+die(a,'#12695f')+' + '+die(b,'#ac591d')+'<h2>'+(a?a+' + '+b+' = '+(a+b):'Сделайте первый бросок')+'</h2></div>'+row(btn('Бросить','roll(1)','primary')+btn('Обнулить','s.hist.fill(0);s.a=s.b=null;render()'))+row(batches('roll')),'<b>Число выпадений · всего бросков '+num(total)+'</b><div class=plot>'+map(11,i=>btn(num(hist[i+2])+'<i style="height:'+hist[i+2]/max*7+'em"></i>'+(i+2),'s.sum='+(i+2)+';render()',sum===i+2?'warm':'')).replaceAll(' ','')+'</div><p>Выберите сумму на диаграмме.</p><b>Сумма '+sum+' · частота '+(total?pct(hist[sum]/total):'—')+'</b>')+answer('Сколькими способами можно получить выбранную сумму?',grid('<b>36 пар · выберите любую</b><div class=matrix style="grid-template-columns:repeat(6,1fr)">'+map(36,i=>{let x=1+Math.floor(i/6),y=i%6+1;return btn(x+'+'+y,'s.sum='+(x+y)+';render()',x+y===sum?'warm':'')})+'</div>','<h2>Сумма '+sum+'</h2>Теория · '+ways+'/36 ≈ '+pct(ways/36)+'<p>Опыт · '+(total?hist[sum]+'/'+total+' ≈ '+pct(hist[sum]/total):'—')+'</p>При большом числе бросков частоты обычно приближаются к вероятностям. На отдельном шаге расхождение может и вырасти.')+'<table><tr><th>Сумма</th><th>Опыт</th><th>Теория</th></tr>'+map(11,i=>'<tr class="'+(i+2===sum?'warm':'')+'"><td>'+(i+2)+'</td><td>'+(total?pct(hist[i+2]/total):'—')+'</td><td>'+pct((6-Math.abs(i-5))/36)+'</td></tr>')+'</table>')
+}
+function toss(n){
+ for(let i=0;i<n;i++){s.last=rnd(2);s.h+=s.last}
+ s.total+=n;render()
+}
+function gambler(){
+ let {n,last,h,total}=s
+ return '<p>Подряд выпали только орлы. Что вероятнее при следующем броске честной монеты — орёл или решка?</p>'+panel(row(field('Орлов подряд','n',1,10)+'Каждый опыт начинается с заданной серии.')+'<div class="row center">'+map(n,()=>coin(1,'','6.5%'))+' → '+coin(last??2,'','11%')+'<b>'+(last==null?'Следующий бросок':last?'Орёл':'Решка')+'</b></div>'+row(btn('Подбросить','toss(1)','primary')+batches('toss')+'Всего опытов — '+num(total))+'<div class=spread><b>Орлы · '+h+(total?' · '+pct(h/total):'')+'</b><b>Решки · '+(total-h)+(total?' · '+pct(1-h/total):'')+'</b></div><div class=track><i style="background:#d79529;width:'+(total?h/total*100:0)+'%"></i><i style="background:#688698;flex:1"></i></div>')+answer('Меняет ли уже известная серия шансы следующего броска?',grid('<h3>До начала серии</h3>'+map(n+1,()=>coin(2,'','9%'))+'<p>Все '+(n+1)+' бросков должны дать орла.</p><h2>1/'+2**(n+1)+' ≈ '+pct(2**(-n-1))+'</h2>','<h3>Серия уже известна</h3>'+map(n,()=>coin(1,'','9%'))+coin(2,'','9%')+'<p>Нужен ещё один орёл.</p><h2>1/2 = 50 %</h2>'))
+}
+function end(){
+ return '<div class=cards>'+conclusions.map((x,i)=>'<div class=summary style="--c:'+['#12695f','#ca812e','#53769f'][i%3]+'"><b>0'+(i+1)+'</b><p>'+x+'</p></div>').join('')+'</div><div class=question>Какой из сегодняшних результатов оказался для вас самым неожиданным?</div><p><a target="_blank" rel="noopener" href="https://olgaovodova.github.io/three-cubes/">Домашнее задание · Игра с тремя кубиками ↗</a></p>'
+}
+go(0)
+</script></html>
