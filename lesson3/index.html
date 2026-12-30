@@ -26,12 +26,16 @@ p{margin:.25em 0}
 .choice{padding:.8em 1.15em}
 }
 .explanation{margin-top:.7em;border-top:2px solid #c5ddd6;padding-top:.7em;line-height:1.45;color:#174e48}
+.comparisons{margin:.45em 0;justify-content:center;gap:.45em}
+.comparisons button{padding:.32em .66em}
+.comparisons+svg text{font-weight:600}
+@media(min-width:851px) and (max-height:900px){.comparisons+svg{width:230px}}
 </style>
 <div id=app></div><dialog id=help><form method=dialog><button style="float:right">Закрыть ×</button></form><div id=notes></div></dialog>
 <script>
 const L='КМБ', arrowLabels='АБВГ', names=['Кино','Музей','Боулинг'],colors=['#2360a4','#ad4c23','#6844a0'],bg=['#dceafb','#fbe5d4','#ebe3fa']
 const ranks=['КМБ','БМК','МБК','КБМ','МКБ','БКМ'],pairs=['КМ','МБ','БК'],sum=a=>a.reduce((x,y)=>x+y,0)
-const initial=()=>({votes:[0,0,0],n:[4,3,2,0,0,0],cycle:[9,3,10,6,2,7],method:0,pair:0,round:0,changed:false,k:0,party:[...'ОООССССОООООСОСССССОССССС'],mode:0,map:Array(25).fill(-1),district:0,paint:false})
+const initial=()=>({votes:[0,0,0],n:[4,3,2,0,0,0],cycle:[9,3,10,6,2,7],method:0,pair:0,round:0,shown:[],changed:false,k:0,party:[...'ОООССССОООООСОСССССОССССС'],mode:0,map:Array(25).fill(-1),district:0,paint:false})
 function score(n,orders=ranks,borda=false){
  return [...(orders[0].length===4?arrowLabels:L)].map(c=>sum(orders.map((r,i)=>n[i]*(borda?r.length-1-r.indexOf(c):+(r[0]===c)))))
 }
@@ -143,13 +147,22 @@ function methods(){
 function triangle(n){
  const points=[[160,40],[50,214],[270,214]]
  return '<svg class=pair viewBox="0 0 320 260"><defs><marker id=m markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path fill="#17685f" d="M0 0L6 3L0 6Z"/></marker></defs>'+pairs.map((p,i)=>{
+ if(!sum(n)||!s.shown.includes(i))return ''
  const {a,b,w}=duel(n,p),[x,y]=points[i],[X,Y]=points[(i+1)%3],t=w===p[1]?.83:.17
  return `<line x1="${x+(X-x)*t}" y1="${y+(Y-y)*t}" x2="${X+(x-X)*t}" y2="${Y+(y-Y)*t}" stroke="#17685f" stroke-width="4" ${w?'marker-end="url(#m)"':'stroke-dasharray="6 6"'}/><text x="${[68,160,252][i]}" y="${[121,248,121][i]}" font-size="21" text-anchor="middle">${Math.max(a,b)}:${Math.min(a,b)}</text>`
  }).join('')+points.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="28" fill="${colors[i]}"/><text x="${x}" y="${y+9}" font-size="26" text-anchor="middle" fill="white">${L[i]}</text>`).join('')+'</svg>'
 }
+function togglePair(i){
+ s.shown=s.shown.includes(i)?s.shown.filter(j=>j!==i):[...s.shown,i]
+ render()
+}
+function pairPanel(n){
+ const controls=pairs.map((p,i)=>btn(p[0]+' и '+p[1],'togglePair('+i+')',s.shown.includes(i)?'active':'',!sum(n),'aria-pressed="'+s.shown.includes(i)+'"')).join('')
+ return '<b>Нажмите на пару, чтобы открыть счёт</b><div class="row comparisons">'+controls+btn('Скрыть все','s.shown=[];render()','',!s.shown.length)+'</div>'+triangle(n)+'<div class=center><small>'+(!sum(n)?'Добавьте избирателей':s.shown.length?'Стрелка идёт от победителя к проигравшему. Пунктир означает ничью.':'Кто победит в каждой паре?')+'</small></div>'
+}
 function paradox(){
  const n=s.cycle,p=pairs[s.pair],w=duel(n,p).w,last=[...L].find(c=>!p.includes(c)),q=w+last
- return '<div class=grid>'+editor('cycle')+'<article class=panel>'+(revealed[2]?triangle(n)+'<div class=center>Стрелка от победителя к проигравшему · пунктир при ничьей</div>':'<b>Кто выиграет каждую из трёх пар?</b>')+'<p>Первая пара · голосование на выбывание</p>'+tabs(pairs.map(p=>p[0]+' и '+p[1]),'pair','s.round=0;')+(s.round?match(n,p)+(w?' · далее '+last:' · нужен способ разрешить ничью')+'<br>':'')+(s.round===2?'Финал · '+match(n,q):btn(s.round?'Провести финал':'Провести первый тур','s.round++;render()','primary',!sum(n)||(s.round&&!w)))+'</article></div>'+question('Можно ли выбрать победителя порядком голосования?','В исходном цикле побеждает тот, кто пропускает первый тур. Измените первую пару и повторите эксперимент.')
+ return '<div class=grid>'+editor('cycle')+'<article class=panel>'+pairPanel(n)+'<p>Первая пара · голосование на выбывание</p>'+tabs(pairs.map(p=>p[0]+' и '+p[1]),'pair','s.round=0;')+(s.round?match(n,p)+(w?' · далее '+last:' · нужен способ разрешить ничью')+'<br>':'')+(s.round===2?'Финал · '+match(n,q):btn(s.round?'Провести финал':'Провести первый тур','s.round++;render()','primary',!sum(n)||(s.round&&!w)))+'</article></div>'+question('Можно ли выбрать победителя порядком голосования?','В исходном цикле побеждает тот, кто пропускает первый тур. Измените первую пару и повторите эксперимент.')
 }
 function arrow(){
  const order=s.changed?'БАВГ':'БВГА',points=r=>score([2,1],['АБВГ',r],true)
@@ -187,7 +200,7 @@ function end(){
 const guide=[
 ['Соберите по одному голосу. Нажимайте карточку за каждый голос, минус исправляет ошибку.','Первое место ничего не говорит о последних местах. При равенстве максимумов единственного лидера нет.','Кто согласился бы на второй вариант? А куда вы точно не пойдёте?'],
 ['Прочитайте строки слева. Сравните три способа выбрать лидера, затем проверьте его попарно. Откройте «Все вместе».','К получает 4 первых места. Двое за М в финале выбирают Б, получается 5:4. По Борда М получает 4 + 3 + 4 = 11, К и Б по 8. М обходит К 5:4 и Б 6:3. При равенстве на проходном месте показаны все допустимые финалы.','Что важнее — число первых мест или приемлемость для большинства?'],
-['Вспомните нетранзитивные кубики прошлого занятия. Предложите сложить численности групп, где К выше М, затем повторить для М и Б, Б и К. Откройте схему и проведите два тура для каждой стартовой пары.','К побеждает М со счётом 22:15 (9 + 6 + 7). М побеждает Б со счётом 21:16 (9 + 10 + 2). Б побеждает К со счётом 20:17 (3 + 10 + 7). Начало КМ даёт Б, МБ даёт К, БК даёт М. Индивидуальные порядки транзитивны, большинство образует цикл. Ничья не определяет победителя.','Кому выгодно назначать первую пару?'],
+['Вспомните нетранзитивные кубики прошлого занятия. Предложите сложить численности групп, где К выше М, затем повторить для М и Б, Б и К. После каждого прогноза нажмите на соответствующую пару над схемой. Повторный щелчок скроет её результат. Затем проведите два тура для каждой стартовой пары.','К побеждает М со счётом 22:15 (9 + 6 + 7). М побеждает Б со счётом 21:16 (9 + 10 + 2). Б побеждает К со счётом 20:17 (3 + 10 + 7). Начало КМ даёт Б, МБ даёт К, БК даёт М. Индивидуальные порядки транзитивны, большинство образует цикл. Ничья не определяет победителя.','Кому выгодно назначать первую пару?'],
 ['Прочитайте требования. Попросите следить только за А и Б. Откройте баллы и поднимите А в третьем списке.','Б остаётся на 7, А растёт с 6 до 8. Двое всё так же ставят А выше Б, один — наоборот. Борда учитывает расстояние между местами и нарушает независимость от посторонних альтернатив. Это пример, не доказательство теоремы.','От какого из пяти требований вы готовы отказаться?'],
 ['Вернитесь к первым местам девяти участников. По очереди переведите один, два и три голоса к музею.','При двух переходах 4:4, при трёх 4:5. Сторонникам боулинга музей нравится больше кино. Как на первом занятии по теории игр, исход стратегии зависит от других игроков.','Есть ли смысл переходить в одиночку?'],
 ['Посчитайте голоса, откройте итоги и смените горизонтали на вертикали. Предложите собрать пять своих округов. Проверьте смену партии без переноса границ.','У О десять из 25 голосов. По строкам у О 3, 3, 3, 1, 0 голосов и 60% мест. По столбцам везде по два и 0% мест. Джерримендеринг использует концентрацию или дробление голосов для преимущества на выборах.','Достаточно ли равенства округов по размеру для справедливости?'],
@@ -195,7 +208,7 @@ const guide=[
 ]
 function reset(){
  const fresh=initial()
- for(const key of [['votes'],['n','method'],['cycle','pair','round'],['changed'],['k'],['party','mode','map','district','paint'],[]][page])s[key]=fresh[key]
+ for(const key of [['votes'],['n','method'],['cycle','pair','round','shown'],['changed'],['k'],['party','mode','map','district','paint'],[]][page])s[key]=fresh[key]
  revealed[page]=false;render()
 }
 function go(i){page=i;render();window.scrollTo(0,0)}
